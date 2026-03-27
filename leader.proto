@@ -1,0 +1,65 @@
+syntax="proto3";
+
+package leader;
+
+
+service MeasurementTransport{
+    rpc sendMeasurement(Stats) returns (Confirmation) {}
+}
+
+service MeasurementTransportPacked{
+    rpc sendMeasurementPack(StatsPack) returns (Confirmation) {}
+}
+
+service LogTransport{
+    rpc sendLogs(LogMessage) returns(Confirmation){}
+}
+
+service LEService{
+    rpc sendMessage(requestLE) returns (responseLE){}
+}
+
+message Stats{
+    int64 totalVirt = 1;
+    int64 usedVirt = 2;
+    int64 totalPhys = 3;
+    int64 usedPhys = 4;
+    uint64 userCPU = 5;
+    int32 senderId = 6;
+};
+
+message StatsPack{
+    repeated Stats measurement = 1;
+};
+
+message Confirmation{
+    bool success = 1;
+};
+
+enum LogType{
+    LEADER_ANNOUNCMENT = 0;
+    LEADER_BROADCAST = 1;
+    MESSAGE_SENT = 2;
+    MESSAGE_RECV = 3;
+    NODE_READY = 4;
+    ERROR = 5;
+}
+
+message LogMessage{
+    LogType type = 1;
+    int32 senderId = 2;
+    string message = 3;
+    int64 timestamp = 4;
+}
+
+message requestLE{
+    int32 senderId = 1;
+    string content  = 2;
+    bool broadcast = 3;
+    bool sendleft = 4;
+    int32 hops = 5;
+}
+
+message responseLE{
+    int32 code = 1;
+}
